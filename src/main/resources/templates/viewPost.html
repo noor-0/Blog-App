@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${post.title}">Post Details</title>
+</head>
+<body>
+
+<article>
+
+    <h1 th:text="${post.title}">Post Title</h1>
+
+    <p>
+        Created:
+        <span th:text="${post.created_at}"></span>
+    </p>
+
+    <hr>
+
+    <div th:text="${post.content}">
+        Full post content goes here.
+    </div>
+
+</article>
+<a th:href="@{/addPost}">Edit</a>
+<a th:href="@{/home}">Back to all posts</a>
+
+</body>
+</html>

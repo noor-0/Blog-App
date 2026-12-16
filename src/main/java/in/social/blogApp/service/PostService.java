@@ -1,0 +1,48 @@
+package in.social.blogApp.service;
+
+import in.social.blogApp.entity.Post;
+import in.social.blogApp.respository.PostRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class PostService {
+    PostRepository postRepository;
+
+    public PostService(PostRepository postRepository){
+        this.postRepository = postRepository;
+    }
+
+    public void save(Post post){
+        post.setCreated_at(Instant.now());
+        post.setUpdated_at(Instant.now());
+        post.setExcerpt(generateExcerpt(post.getContent()));
+
+        if(post.isIs_published()){
+            post.setPublished_at(Instant.now());
+        }
+        postRepository.save(post);
+    }
+    public Post getPost(Long id){
+        Optional<Post> post = postRepository.findById(id);
+        return post.orElse(null);
+    }
+
+    public List<Post> getAllPosts(){
+        return postRepository.findAll();
+    }
+
+    private String generateExcerpt(String content) {
+        if (content == null || content.isBlank()) {
+            return "";
+        }
+        if (content.length() <= 200) {
+            return content;
+        }
+
+        return content.substring(0, 200) + "...";
+    }
+}

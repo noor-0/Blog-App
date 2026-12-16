@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blog Application</title>
+
+</head>
+
+<body>
+
+<header>
+    <h1>New/Edit Post</h1>
+</header>
+
+<main>
+    <form th:action="@{/addPost}" method="post">
+
+        <div class="form-group">
+            <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Enter post title"
+                    required>
+        </div>
+
+        <div class="form-group">
+            <input
+                    type="text"
+                    id="tags"
+                    name="tags"
+                    placeholder="tags...">
+        </div>
+
+        <div class="form-group">
+            <textarea
+                    id="content"
+                    name="content"
+                    rows="10"
+                    placeholder="Write your post here..."
+                    required></textarea>
+        </div>
+
+        <div class="publish-group">
+            <input
+                    type="checkbox"
+                    id="is_published"
+                    name="is_published"
+                    value="true">
+
+            <label for="is_published">Publish this post</label>
+        </div>
+
+        <button type="submit">Create</button>
+
+    </form>
+</main>
+
+<footer>
+    <p>&copy; 2026 My Blog</p>
+</footer>
+
+
+</body>
+</html>
