@@ -22,7 +22,8 @@
     </div>
 
 </article>
-<a th:href="@{/addPost}">Edit</a>
+<a th:href="@{/posts/delete/{id}(id=${post.id})}">Delete</a>
+<a th:href="@{/posts/edit/{id}(id=${post.id})}">Edit</a>
 <a th:href="@{/home}">Back to all posts</a>
 
 </body>

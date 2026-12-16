@@ -5,6 +5,7 @@ import in.social.blogApp.respository.PostRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +34,10 @@ public class PostService {
 
     public List<Post> getAllPosts(){
         return postRepository.findAll();
+    }
+
+    public void deletePost(Long id){
+        postRepository.deleteById(id);
     }
 
     private String generateExcerpt(String content) {
