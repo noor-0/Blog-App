@@ -1,50 +1,77 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Blog Application</title>
-
-    <!-- CSS -->
-<!--    <link rel="stylesheet" th:href="@{/css/style.css}">-->
+    <title>My Blog Application</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-
 <body>
 
-<header>
-    <h1>My Blog Application</h1>
-</header>
+<div class="page">
 
-<main>
-    <div th:if="${#lists.isEmpty(posts)}">
-        <p>No posts available.</p>
-    </div>
+    <div th:replace="~{fragments :: nav}"></div>
 
-    <a th:href="@{/posts/new}" class="add-btn">Add post+</a>
+    <h1 class="home-title">My Blog Application</h1>
 
-    <div th:each="post : ${posts}">
-        <a th:href="@{/posts/{id}(id=${post.id})}">
-        <article>
-            <hr>
-            <h2 th:text="${post.title}">Post Title</h2>
-            <p>
-                Published:
-                <span th:text="${post.published_at}"></span>
+    <!-- one GET form drives search, filter and sort -->
+    <form class="toolbar" th:action="@{/home}" method="get">
+        <input type="text" class="search" name="keyword" th:value="${keyword}" placeholder="Search">
+
+        <select name="authors">
+            <option value="">All authors</option>
+            <option th:each="author : ${authors}"
+                    th:value="${author}"
+                    th:text="${author}"
+                    th:selected="${selectedAuthors != null and selectedAuthors.contains(author)}">Author</option>
+        </select>
+
+        <select name="tags">
+            <option value="">All tags</option>
+            <option th:each="tag : ${allTags}"
+                    th:value="${tag.name}"
+                    th:text="${tag.name}"
+                    th:selected="${selectedTags != null and selectedTags.contains(tag.name)}">Tag</option>
+        </select>
+
+        <input type="date" name="fromDate" th:value="${fromDate}" title="From date">
+        <input type="date" name="toDate" th:value="${toDate}" title="To date">
+
+        <select name="sortOrder">
+            <option value="desc" th:selected="${sortOrder != 'asc'}">Newest first</option>
+            <option value="asc" th:selected="${sortOrder == 'asc'}">Oldest first</option>
+        </select>
+
+        <button type="submit">Apply</button>
+    </form>
+
+    <main class="grid">
+        <a class="card" th:each="post : ${posts.content}" th:href="@{/posts/{id}(id=${post.id})}">
+            <h2 th:text="${post.title}">Title</h2>
+            <p class="meta">
+                <span th:text="${post.author}">Author</span>,
+                <span th:text="${post.publishedAtText}">18/08/2020 10:30</span>
             </p>
-            <p th:text="${post.excerpt}">Post excerpt...</p>
-            <hr>
-        </article>
+            <p class="tags">
+                <span class="tag" th:each="tag : ${post.tags}" th:text="${tag.name}">tag</span>
+            </p>
+            <p class="excerpt" th:text="${post.excerpt}">Excerpt</p>
         </a>
-    </div>
-</main>
 
-<footer>
-    <p>&copy; 2026 My Blog</p>
-</footer>
+        <p class="empty" th:if="${posts.empty}">No posts found.</p>
+    </main>
 
-<!--<script th:src="@{/js/script.js}"></script>-->
+    <nav class="pager">
+        <a th:if="${posts.hasPrevious()}"
+           th:href="@{/home(page=${posts.number - 1}, keyword=${keyword}, authors=${selectedAuthors}, tags=${selectedTags}, fromDate=${fromDate}, toDate=${toDate}, sortOrder=${sortOrder})}">&lt; Previous</a>
+        <span class="disabled" th:unless="${posts.hasPrevious()}">&lt; Previous</span>
+
+        <a th:if="${posts.hasNext()}"
+           th:href="@{/home(page=${posts.number + 1}, keyword=${keyword}, authors=${selectedAuthors}, tags=${selectedTags}, fromDate=${fromDate}, toDate=${toDate}, sortOrder=${sortOrder})}">Next &gt;</a>
+        <span class="disabled" th:unless="${posts.hasNext()}">Next &gt;</span>
+    </nav>
+
+</div>
 
 </body>
 </html>

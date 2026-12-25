@@ -2,9 +2,13 @@ package in.social.blogApp.service;
 
 import in.social.blogApp.entity.Post;
 import in.social.blogApp.entity.Tag;
+import in.social.blogApp.entity.User;
 import in.social.blogApp.respository.PostRepository;
 import in.social.blogApp.respository.TagRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.*;
@@ -20,20 +24,34 @@ public class PostService {
     }
 
     public void save(Post post, String tags){
+        post.setId(null);
         Set<Tag> tagSet = saveTags(tags);
         post.setTags(tagSet);
         post.setCreated_at(Instant.now());
         post.setUpdated_at(Instant.now());
         post.setExcerpt(generateExcerpt(post.getContent()));
-
-        if(post.isIs_published()){
-            post.setPublished_at(Instant.now());
-        }
+        post.setIs_published(true);
+        post.setPublished_at(Instant.now());
         postRepository.save(post);
     }
+
+    @Transactional
+    public void update(Long id, Post newPost, String tags, boolean isAdmin){
+        Post post = getPost(id);
+        post.setTitle(newPost.getTitle());
+        post.setContent(newPost.getContent());
+        post.setExcerpt(generateExcerpt(newPost.getContent()));
+        post.setTags(saveTags(tags));
+        post.setUpdated_at(Instant.now());
+
+        if (isAdmin) {
+            post.setAuthor(newPost.getAuthor());
+        }
+    }
+
     public Post getPost(Long id){
-        Optional<Post> post = postRepository.findById(id);
-        return post.orElse(null);
+        return postRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
     }
 
     public List<Post> getAllPosts(){
@@ -44,14 +62,27 @@ public class PostService {
         postRepository.deleteById(id);
     }
 
+    public boolean isOwner(Post post, User user){
+        return user != null && user.getName().equals(post.getAuthor());
+    }
+
+    public boolean canManage(Post post, User user){
+        return user != null && (user.isAdmin() || isOwner(post, user));
+    }
+
     public Set<Tag> saveTags(String tags){
         String[] tagNames = tags.split(",");
         Set<Tag> tagSet = new HashSet<>();
-        for(String name : tagNames){
+        for(String tagName : tagNames){
+            String name = tagName.trim();
+            if (name.isEmpty()) {
+                continue;
+            }
+
             Tag tag = tagRepository.findByName(name)
                     .orElseGet(() -> {
                         Tag newTag = new Tag();
-                        newTag.setName(name.trim());
+                        newTag.setName(name);
                         return tagRepository.save(newTag);
                     });
 
@@ -68,6 +99,13 @@ public class PostService {
             return content;
         }
 
-        return content.substring(0, 200) + "...";
+        int lastSpace = 0;
+        for(int i = 0;i< 200; i++){
+            if(content.charAt(i) == ' '){
+                lastSpace = i+1;
+            }
+        }
+
+        return content.substring(0, lastSpace) + "...";
     }
 }

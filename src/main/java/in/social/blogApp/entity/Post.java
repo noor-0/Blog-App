@@ -3,22 +3,31 @@ package in.social.blogApp.entity;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
 public class Post {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
     private String title;
     private String excerpt;
+    @Column(columnDefinition = "TEXT")
     private String content;
     private String author;
     private Instant published_at;
     private boolean is_published;
     private Instant created_at;
     private Instant updated_at;
+
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("created_at ASC")
+    private List<Comment> comments = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(
@@ -28,6 +37,19 @@ public class Post {
     )
     private Set<Tag> tags = new HashSet<>();
 
+    public List<Comment> getComments() {
+        return comments;
+    }
+
+    public void addComment(Comment comment) {
+        comments.add(comment);
+        comment.setPost(this);
+    }
+
+    public void setComments(List<Comment> comments) {
+        this.comments = comments;
+    }
+
     public Set<Tag> getTags() {
         return tags;
     }
@@ -36,11 +58,11 @@ public class Post {
         this.tags = tags;
     }
 
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -82,6 +104,16 @@ public class Post {
 
     public void setPublished_at(Instant published_at) {
         this.published_at = published_at;
+    }
+
+    // published date & time as text, used by the html pages
+    public String getPublishedAtText() {
+        if (published_at == null) {
+            return "";
+        }
+        return DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+                .withZone(ZoneId.systemDefault())
+                .format(published_at);
     }
 
     public boolean isIs_published() {

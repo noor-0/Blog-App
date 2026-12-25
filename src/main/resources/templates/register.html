@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create account | My Blog Application</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="page">
+    <div class="auth-wrap">
+        <main class="auth">
+            <h1>Create account</h1>
+
+            <p class="error" th:if="${error}" th:text="${error}">Error message</p>
+
+            <form th:action="@{/register}" th:object="${user}" method="post">
+                <div class="field">
+                    <input type="text" th:field="*{name}" placeholder="Name" required autofocus>
+                </div>
+                <div class="field">
+                    <input type="email" th:field="*{email}" placeholder="Email" required>
+                </div>
+                <div class="field">
+                    <input type="password" th:field="*{password}" placeholder="Password" required>
+                </div>
+                <div class="field">
+                    <input type="password" name="confirmPassword" placeholder="Confirm Password" required>
+                </div>
+
+                <button type="submit">Submit</button>
+            </form>
+
+            <p>Have account? <a th:href="@{/login}">Login</a></p>
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

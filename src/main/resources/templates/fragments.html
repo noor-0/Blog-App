@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<nav class="nav" th:fragment="nav">
+    <a class="brand" th:href="@{/home}">My Blog Application</a>
+
+    <div class="links">
+        <a sec:authorize="isAnonymous()" th:href="@{/login}">Login</a>
+
+        <th:block sec:authorize="hasAnyRole('AUTHOR', 'ADMIN')">
+            <a th:href="@{/posts/new}">New post</a>
+        </th:block>
+
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+</nav>
+
+</body>
+</html>

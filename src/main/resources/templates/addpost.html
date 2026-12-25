@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Application</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="page">
+    <main class="editor">
+        <h1>New/Edit post</h1>
+
+        <form th:object="${post}"
+              th:action="${isEdit} ? @{/posts/update/{id}(id=${post.id})} : @{/posts/create}"
+              method="post">
+
+            <div class="field">
+                <input type="text" id="title" th:field="*{title}" placeholder="Title" required>
+            </div>
+
+            <!-- only admin can change the author -->
+            <div class="field">
+                <input type="text" id="author" th:field="*{author}" th:disabled="${!isAdmin}" placeholder="Author" required>
+            </div>
+
+            <div class="field">
+                <input type="text"
+                       id="tagNames"
+                       name="tagNames"
+                       th:value="${#strings.listJoin(post.tags.![name], ', ')}"
+                       placeholder="Tags (comma separated)"
+                       required>
+            </div>
+
+            <div class="field">
+                <textarea id="content" th:field="*{content}" placeholder="Content..." required></textarea>
+            </div>
+
+            <div class="row">
+                <button type="submit" th:text="${isEdit} ? 'Update' : 'Publish'">Publish</button>
+
+                <a th:href="${isEdit} ? @{/posts/{id}(id=${post.id})} : @{/home}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
+
+</body>
+</html>

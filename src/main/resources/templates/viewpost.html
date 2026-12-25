@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${post.title}">Blog post</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="page">
+
+    <div th:replace="~{fragments :: nav}"></div>
+
+    <main class="post">
+        <h1 th:text="${post.title}">Blog post title</h1>
+        <p class="meta">
+            <span th:text="${post.author}">Author</span>,
+            <span th:text="${post.publishedAtText}">18/08/2020 10:30</span>
+        </p>
+        <p class="tags">
+            <span class="tag" th:each="tag : ${post.tags}" th:text="${tag.name}">tag</span>
+        </p>
+
+        <div class="body" th:text="${post.content}">Content</div>
+
+        <div class="actions">
+            <a th:if="${canManage}" th:href="@{/posts/edit/{id}(id=${post.id})}">Edit</a>
+
+            <form th:if="${canManage}" th:action="@{/posts/delete/{id}(id=${post.id})}" method="post">
+                <button type="submit">Delete</button>
+            </form>
+
+            <a th:href="@{/home}">Back</a>
+        </div>
+
+        <section class="comments">
+            <h2>Comments</h2>
+
+            <p th:if="${post.comments.isEmpty()}">No comments yet.</p>
+
+            <div class="comment" th:each="c : ${post.comments}">
+                <p class="meta" th:text="${c.name}">Name</p>
+                <p th:text="${c.comment}">Comment</p>
+
+                <!-- only the owner of the post can update or delete comments -->
+                <div class="comment-actions" th:if="${isOwner}">
+                    <form th:action="@{/comments/update/{id}(id=${c.id})}" method="post">
+                        <input type="text" name="comment" th:value="${c.comment}" required>
+                        <button type="submit">Update</button>
+                    </form>
+
+                    <form th:action="@{/comments/delete/{id}(id=${c.id})}" method="post">
+                        <button type="submit">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+            <form class="comment-form"
+                  th:action="@{/comments/add/{id}(id=${post.id})}"
+                  th:object="${commentForm}"
+                  method="post">
+                <div class="field">
+                    <input type="text" th:field="*{name}" placeholder="Name" required>
+                </div>
+                <div class="field">
+                    <input type="email" th:field="*{email}" placeholder="Email" required>
+                </div>
+                <div class="field">
+                    <textarea th:field="*{comment}" placeholder="Comment..." required></textarea>
+                </div>
+
+                <button type="submit">Add comment</button>
+            </form>
+        </section>
+    </main>
+
+</div>
+
+</body>
+</html>
